@@ -1,101 +1,123 @@
+
 # Factory Robot Hazard Analyzer
 
-A console-based Java application that calculates factory robot hazard risk from arm precision, worker density and machinery state. Built as a modular object-oriented project demonstrating input validation, a checked custom exception, enums, the Strategy pattern, a simple Factory, and unit testing.
+## Overview
 
-## Requirements
+Factory Robot Hazard Analyzer is a Java-based console application designed to evaluate factory robot hazard risks using arm precision, worker density, and machinery condition.
 
-- Java 17 or later
-- Maven 3.8 or later (for automated JUnit tests)
-- VS Code with Java Extension Pack, or IntelliJ IDEA
+The project demonstrates Java fundamentals, Object-Oriented Programming (OOP), modular application design, input validation, and custom exception handling.
 
-## Functionality
+## Technologies Used
 
-The program reads three inputs:
+- Java 17
+- Maven
+- JUnit 5
+- Git and GitHub
+- Visual Studio Code
 
-| Input | Valid values |
-| --- | --- |
-| Arm precision | `0.0` through `1.0`, inclusive |
-| Worker density | `1` through `20`, inclusive |
-| Machinery state | `Worn`, `Faulty`, `Critical` (case-sensitive) |
+## Features
 
-The calculation is:
+- Accept robot arm precision, worker density, and machinery state.
+- Validate inputs against predefined safety constraints.
+- Calculate hazard risk scores using a mathematical formula.
+- Handle invalid inputs using a custom exception.
+- Map machinery conditions to specific risk factors.
+- Separate business logic, validation, and user interaction.
+- Support automated unit testing.
 
-`risk = ((1.0 - armPrecision) * 15.0) + (workerDensity * machineRiskFactor)`
+## Hazard Risk Calculation
 
-| Machinery state | Risk factor |
-| --- | ---: |
+The hazard risk score is calculated using:
+
+Hazard Risk = ((1.0 - Arm Precision) * 15.0) + (Worker Density * Machine Risk Factor)
+
+### Machinery Risk Factors
+
+| Machinery State | Risk Factor |
+|-----------------|-------------|
 | Worn | 1.3 |
 | Faulty | 2.0 |
 | Critical | 3.0 |
 
-Validation happens in this order: arm precision, worker density, then machinery state. Failures throw `RobotSafetyException` with the exact assignment messages:
+## Input Validation
 
-- `Error: Arm precision must be 0.0-1.0`
-- `Error: Worker density must be 1-20`
-- `Error: Unsupported machinery state`
+| Parameter | Valid Values |
+|-----------|--------------|
+| Arm Precision | 0.0 to 1.0 |
+| Worker Density | 1 to 20 |
+| Machinery State | Worn, Faulty, Critical |
 
-Malformed numeric console input is handled with `Error: Invalid numeric input`.
+Machinery state validation is case-sensitive.
 
-## Running the application
+## Use Cases
 
-From the project root:
+| Use Case | Description |
+|----------|-------------|
+| UC1 | Display Static Hazard Message |
+| UC2 | Accept Robot Hazard Inputs |
+| UC3 | Calculate Hazard Risk Score |
+| UC4 | Introduce Input Validation |
+| UC5 | Refactor Validation into a Separate Method |
+| UC6 | Introduce RobotSafetyException |
+| UC7 | Machinery State Risk Mapping |
+| UC8 | Fully Modular OOP-Compliant Hazard Analyzer |
+
+## Project Structure
+
+The application follows a modular package structure to separate its responsibilities.
+
+- `auditor` - Hazard risk calculation
+- `enums` - Machinery state definitions
+- `exception` - Custom safety exceptions
+- `factory` - Object creation
+- `model` - Robot hazard data
+- `strategy` - Risk calculation strategies
+- `validation` - Input validation
+- `test` - Automated unit tests
+
+## Running the Application
+
+Compile the project using Maven:
 
 ```bash
-mvn clean test
-mvn exec:java
+mvn clean compile
 ```
 
-Alternatively, compile and run directly with a JDK:
+Execute the application using the configured main class in your IDE.
+
+Run the automated tests:
 
 ```bash
-mkdir -p out
-javac -d out $(find src/main/java -name '*.java')
-java -cp out com.factory.robot.FactoryRobotHazardAnalyzer
+mvn test
 ```
 
-Example input:
-
-```text
-0.5
-10
-Critical
-```
-
-Result:
+## Sample Output
 
 ```text
 Enter Arm Precision (0.0 - 1.0):
+0.5
 Enter Worker Density (1 - 20):
+10
 Enter Machinery State (Worn/Faulty/Critical):
+Critical
 Robot Hazard Risk Score: 37.5
 ```
 
-## Package structure
+## Git Workflow
 
-```text
-src/main/java/com/factory/robot/
-  FactoryRobotHazardAnalyzer.java  Console entry point
-  auditor/RobotHazardAuditor.java    Validates and computes hazard scores
-  enums/MachineryState.java        Supported states and factors
-  exception/RobotSafetyException.java  Checked domain exception
-  factory/MachineryRiskFactory.java     Selects strategy for machine state
-  model/RobotHazardInput.java          Immutable input object
-  strategy/                           Interface and three concrete strategies
-  validation/HazardInputValidator.java Input verification
-src/test/java/com/factory/robot/       JUnit 5 tests
-```
+The project follows a feature-based Git workflow:
 
-## Use-case mapping
+1. Maintain `main` as the primary repository branch.
+2. Use `develop` for integrating completed features.
+3. Implement each use case in a separate feature branch.
+4. Commit and push each use case independently.
+5. Merge completed features into `develop`.
+6. Integrate the completed application into `main` when required.
 
-| Use case | Capability demonstrated |
-| --- | --- |
-| UC1 | Program entry point and console output |
-| UC2 | Scanner input for the three hazard parameters |
-| UC3 | Formula and machine-state multiplication |
-| UC4 | Range checking and conditions |
-| UC5 | Separate auditor method |
-| UC6 | Custom checked exception and try/catch |
-| UC7 | Case-sensitive state mapping |
-| UC8 | Modular OOP design, factories, strategies, tests |
+## Author
 
-**Git note:** This archive contains the final application. It does not contain eight incremental revisions or Git commits. For genuine incremental feature-branch history, implement and commit the use cases separately. See `GIT_SETUP.md`.
+Dhanuka Rishika
+
+## Conclusion
+
+The Factory Robot Hazard Analyzer demonstrates the progressive development of a Java application, from basic console interaction to modular OOP design and exception handling.
