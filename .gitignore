@@ -1,0 +1,15 @@
+# Generated build products
+target/
+*.class
+# IDE configuration
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+# OS files
+.DS_Store
+Thumbs.db
+# Logs
+*.log
