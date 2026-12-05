@@ -2,23 +2,27 @@
 package com.factory.robot.auditor;
 
 import com.factory.robot.exception.RobotSafetyException;
+import com.factory.robot.factory.MachineryRiskFactory;
 
 /**
- * Validates factory robot safety parameters
- * and calculates the hazard risk score.
+ * Validates robot safety parameters and calculates
+ * the hazard risk score.
  *
- * UC6: Uses a custom checked exception
- * to handle invalid input values.
+ * UC7: Uses MachineryRiskFactory for risk factor mapping.
  */
 public class RobotHazardAuditor {
+
+    // Factory responsible for machinery risk mapping.
+    private final MachineryRiskFactory machineryRiskFactory =
+            new MachineryRiskFactory();
 
     /**
      * Validates inputs and calculates the hazard risk score.
      *
-     * @param armPrecision precision of the robot arm
-     * @param workerDensity number of workers in the area
-     * @param machineryState current condition of machinery
-     * @return calculated robot hazard risk score
+     * @param armPrecision robot arm precision from 0.0 to 1.0
+     * @param workerDensity number of nearby workers from 1 to 20
+     * @param machineryState machinery condition
+     * @return calculated hazard risk score
      * @throws RobotSafetyException if any input is invalid
      */
     public double calculateHazardRisk(
@@ -26,7 +30,7 @@ public class RobotHazardAuditor {
             int workerDensity,
             String machineryState) throws RobotSafetyException {
 
-        // Validate arm precision between 0.0 and 1.0.
+        // Validate arm precision.
         if (!Double.isFinite(armPrecision)
                 || armPrecision < 0.0
                 || armPrecision > 1.0) {
@@ -35,40 +39,25 @@ public class RobotHazardAuditor {
                     "Error: Arm precision must be 0.0-1.0");
         }
 
-        // Validate worker density between 1 and 20.
+        // Validate worker density.
         if (workerDensity < 1 || workerDensity > 20) {
 
             throw new RobotSafetyException(
                     "Error: Worker density must be 1-20");
         }
 
-        // Validate machinery state using case-sensitive comparison.
-        if (!"Worn".equals(machineryState)
-                && !"Faulty".equals(machineryState)
-                && !"Critical".equals(machineryState)) {
+        // Delegate machinery state mapping to the factory.
+        // Invalid states trigger RobotSafetyException.
+        double machineRiskFactor =
+                machineryRiskFactory.getRiskFactor(machineryState);
 
-            throw new RobotSafetyException(
-                    "Error: Unsupported machinery state");
-        }
+        // Calculate the risk caused by reduced arm precision.
+        double precisionRisk = (1.0 - armPrecision) * 15.0;
 
-        // Determine the appropriate machinery risk factor.
-        double machineRiskFactor;
+        // Calculate the risk caused by worker density.
+        double workerRisk = workerDensity * machineRiskFactor;
 
-        if (machineryState.equals("Worn")) {
-
-            machineRiskFactor = 1.3;
-
-        } else if (machineryState.equals("Faulty")) {
-
-            machineRiskFactor = 2.0;
-
-        } else {
-
-            machineRiskFactor = 3.0;
-        }
-
-        // Calculate and return the total hazard risk score.
-        return ((1.0 - armPrecision) * 15.0)
-                + (workerDensity * machineRiskFactor);
+        // Return the total hazard risk score.
+        return precisionRisk + workerRisk;
     }
 }
