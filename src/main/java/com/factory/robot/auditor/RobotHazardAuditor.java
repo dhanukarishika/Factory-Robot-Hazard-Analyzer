@@ -1,63 +1,57 @@
-
 package com.factory.robot.auditor;
 
 import com.factory.robot.exception.RobotSafetyException;
 import com.factory.robot.factory.MachineryRiskFactory;
+import com.factory.robot.model.RobotHazardInput;
+import com.factory.robot.strategy.MachineryRiskStrategy;
+import com.factory.robot.validation.HazardInputValidator;
 
 /**
- * Validates robot safety parameters and calculates
- * the hazard risk score.
- *
- * UC7: Uses MachineryRiskFactory for risk factor mapping.
+ * Performs hazard calculations while keeping input validation and risk
+ * mapping in dedicated, reusable components.
  */
-public class RobotHazardAuditor {
+public final class RobotHazardAuditor {
+    private static final double PRECISION_MULTIPLIER = 15.0;
+    private final HazardInputValidator validator;
+    private final MachineryRiskFactory riskFactory;
 
-    // Factory responsible for machinery risk mapping.
-    private final MachineryRiskFactory machineryRiskFactory =
-            new MachineryRiskFactory();
+    /** Creates the auditor with its standard validator and risk factory. */
+    public RobotHazardAuditor() {
+        this(new HazardInputValidator(), new MachineryRiskFactory());
+    }
+
+    /** Allows dependencies to be supplied for testing or future extension. */
+    public RobotHazardAuditor(HazardInputValidator validator, MachineryRiskFactory riskFactory) {
+        this.validator = java.util.Objects.requireNonNull(validator);
+        this.riskFactory = java.util.Objects.requireNonNull(riskFactory);
+    }
 
     /**
-     * Validates inputs and calculates the hazard risk score.
+     * Computes ((1 - armPrecision) * 15) + (workerDensity * riskFactor).
+     * The capitalized method name follows the provided assignment signature.
      *
-     * @param armPrecision robot arm precision from 0.0 to 1.0
-     * @param workerDensity number of nearby workers from 1 to 20
-     * @param machineryState machinery condition
-     * @return calculated hazard risk score
-     * @throws RobotSafetyException if any input is invalid
+     * @param armPrecision value between 0.0 and 1.0 inclusive
+     * @param workerDensity value between 1 and 20 inclusive
+     * @param machineryState exactly Worn, Faulty, or Critical
+     * @return the hazard risk score
+     * @throws RobotSafetyException when an input violates the requirements
      */
-    public double calculateHazardRisk(
-            double armPrecision,
-            int workerDensity,
-            String machineryState) throws RobotSafetyException {
+    public double CalculateHazardRisk(double armPrecision, int workerDensity,
+                                      String machineryState) throws RobotSafetyException {
+        RobotHazardInput input = new RobotHazardInput(armPrecision, workerDensity, machineryState);
 
-        // Validate arm precision.
-        if (!Double.isFinite(armPrecision)
-                || armPrecision < 0.0
-                || armPrecision > 1.0) {
+        // Validate all inputs before obtaining a machinery multiplier.
+        validator.validate(input);
+        MachineryRiskStrategy strategy = riskFactory.create(input.getMachineryState());
 
-            throw new RobotSafetyException(
-                    "Error: Arm precision must be 0.0-1.0");
-        }
+        double precisionRisk = (1.0 - input.getArmPrecision()) * PRECISION_MULTIPLIER;
+        double exposureRisk = input.getWorkerDensity() * strategy.getRiskFactor();
+        return precisionRisk + exposureRisk;
+    }
 
-        // Validate worker density.
-        if (workerDensity < 1 || workerDensity > 20) {
-
-            throw new RobotSafetyException(
-                    "Error: Worker density must be 1-20");
-        }
-
-        // Delegate machinery state mapping to the factory.
-        // Invalid states trigger RobotSafetyException.
-        double machineRiskFactor =
-                machineryRiskFactory.getRiskFactor(machineryState);
-
-        // Calculate the risk caused by reduced arm precision.
-        double precisionRisk = (1.0 - armPrecision) * 15.0;
-
-        // Calculate the risk caused by worker density.
-        double workerRisk = workerDensity * machineRiskFactor;
-
-        // Return the total hazard risk score.
-        return precisionRisk + workerRisk;
+    /** Conventional Java-style alias; the required method remains available. */
+    public double calculateHazardRisk(double armPrecision, int workerDensity,
+                                      String machineryState) throws RobotSafetyException {
+        return CalculateHazardRisk(armPrecision, workerDensity, machineryState);
     }
 }

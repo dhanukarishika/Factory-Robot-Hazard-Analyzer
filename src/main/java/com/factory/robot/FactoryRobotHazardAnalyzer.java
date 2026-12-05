@@ -1,69 +1,41 @@
-
 package com.factory.robot;
 
-import java.util.Scanner;
 import com.factory.robot.auditor.RobotHazardAuditor;
 import com.factory.robot.exception.RobotSafetyException;
+import java.util.InputMismatchException;
+import java.util.Scanner;
 
-/**
- * Main application for Factory Robot Hazard Analyzer.
- *
- * UC6: Collects inputs, delegates hazard calculation,
- * and handles custom RobotSafetyException errors.
- */
-public class FactoryRobotHazardAnalyzer {
+/** Console application for evaluating a factory robot's hazard score. */
+public final class FactoryRobotHazardAnalyzer {
+    private FactoryRobotHazardAnalyzer() {
+        // Prevent instantiation of this entry-point utility class.
+    }
 
-    /**
-     * Entry point for the application.
-     *
-     * @param args command-line arguments
-     */
+    /** Reads three inputs, delegates work to the auditor, and prints a result. */
     public static void main(String[] args) {
-
-        // Display the application heading.
-        System.out.println("Factory Robot Hazard Analyzer");
-
-        // Create Scanner to collect console inputs.
-        Scanner scanner = new Scanner(System.in);
-
-        // Create the auditor responsible for validation.
         RobotHazardAuditor auditor = new RobotHazardAuditor();
+        try (Scanner scanner = new Scanner(System.in)) {
+            try {
+                System.out.println("Enter Arm Precision (0.0 - 1.0):");
+                double precision = scanner.nextDouble();
 
-        // Read the robot arm precision.
-        System.out.println("Enter Arm Precision (0.0 - 1.0):");
-        double armPrecision = scanner.nextDouble();
+                System.out.println("Enter Worker Density (1 - 20):");
+                int density = scanner.nextInt();
+                scanner.nextLine(); // Consume the newline left by nextInt().
 
-        // Read the number of nearby workers.
-        System.out.println("Enter Worker Density (1 - 20):");
-        int workerDensity = scanner.nextInt();
+                System.out.println("Enter Machinery State (Worn/Faulty/Critical):");
+                String state = scanner.nextLine();
 
-        // Consume the newline after numeric input.
-        scanner.nextLine();
-
-        // Read the current machinery condition.
-        System.out.println("Enter Machinery State (Worn/Faulty/Critical):");
-        String machineryState = scanner.nextLine();
-
-        try {
-
-            // Calculate risk using the auditor method.
-            double hazardRisk = auditor.calculateHazardRisk(
-                    armPrecision,
-                    workerDensity,
-                    machineryState
-            );
-
-            // Display the calculated hazard risk.
-            System.out.println(
-                    "Robot Hazard Risk Score: " + hazardRisk);
-
-        } catch (RobotSafetyException exception) {
-
-            // Print the message stored inside the exception.
-            System.out.println(exception.getMessage());
+                // The auditor handles business rules and throws custom errors.
+                double score = auditor.CalculateHazardRisk(precision, density, state);
+                System.out.println("Robot Hazard Risk Score: " + score);
+            } catch (RobotSafetyException exception) {
+                // Display the message stored in the exception itself.
+                System.out.println(exception.getMessage());
+            } catch (InputMismatchException exception) {
+                // Numeric parsing fails before domain validation can run.
+                System.out.println("Error: Invalid numeric input");
+            }
         }
-
-        // Close Scanner after processing the inputs.
-        scanner.close();
     }
 }

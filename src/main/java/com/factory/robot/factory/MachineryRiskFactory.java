@@ -1,48 +1,28 @@
-
 package com.factory.robot.factory;
 
 import com.factory.robot.enums.MachineryState;
 import com.factory.robot.exception.RobotSafetyException;
+import com.factory.robot.strategy.CriticalRiskStrategy;
+import com.factory.robot.strategy.FaultyRiskStrategy;
+import com.factory.robot.strategy.MachineryRiskStrategy;
+import com.factory.robot.strategy.WornRiskStrategy;
 
-/**
- * Converts machinery state input into its risk factor.
- *
- * UC7: Separates machinery risk mapping from
- * the main hazard calculation logic.
- */
-public class MachineryRiskFactory {
+/** Chooses the appropriate risk strategy for a supported machine state. */
+public final class MachineryRiskFactory {
 
-    /**
-     * Retrieves the risk factor for a machinery state.
-     *
-     * @param machineryState machinery condition entered by user
-     * @return risk factor for the provided condition
-     * @throws RobotSafetyException if state is unsupported
-     */
-    public double getRiskFactor(String machineryState)
-            throws RobotSafetyException {
-
-        // Reject null or unsupported machinery states.
-        if (machineryState == null) {
-            throw new RobotSafetyException(
-                    "Error: Unsupported machinery state");
-        }
-
-        try {
-
-            // Convert the exact input string into an enum constant.
-            // Enum matching is case-sensitive.
-            MachineryState state =
-                    MachineryState.valueOf(machineryState);
-
-            // Return the risk factor defined for the state.
-            return state.getRiskFactor();
-
-        } catch (IllegalArgumentException exception) {
-
-            // Convert invalid enum values into a safety exception.
-            throw new RobotSafetyException(
-                    "Error: Unsupported machinery state");
+    /** Returns a strategy or throws the required unsupported-state error. */
+    public MachineryRiskStrategy create(String machineryState) throws RobotSafetyException {
+        MachineryState state = MachineryState.fromInput(machineryState);
+        switch (state) {
+            case WORN:
+                return new WornRiskStrategy();
+            case FAULTY:
+                return new FaultyRiskStrategy();
+            case CRITICAL:
+                return new CriticalRiskStrategy();
+            default:
+                // Defensive branch for a hypothetical future enum value.
+                throw new RobotSafetyException("Error: Unsupported machinery state");
         }
     }
 }
