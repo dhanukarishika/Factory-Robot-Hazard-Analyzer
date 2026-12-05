@@ -1,37 +1,41 @@
-
 package com.factory.robot.enums;
 
-/**
- * Represents the supported machinery conditions.
- *
- * UC7: Defines valid machinery states and
- * their corresponding risk factors.
- */
+import com.factory.robot.exception.RobotSafetyException;
+
+/** Supported machine states and their specified hazard multipliers. */
 public enum MachineryState {
+    WORN("Worn", 1.3),
+    FAULTY("Faulty", 2.0),
+    CRITICAL("Critical", 3.0);
 
-    // Machinery states with their respective risk factors.
-    Worn(1.3),
-    Faulty(2.0),
-    Critical(3.0);
-
-    // Risk factor associated with a machinery state.
+    private final String label;
     private final double riskFactor;
 
-    /**
-     * Creates a machinery state with its risk factor.
-     *
-     * @param riskFactor factor used for hazard calculation
-     */
-    MachineryState(double riskFactor) {
+    MachineryState(String label, double riskFactor) {
+        this.label = label;
         this.riskFactor = riskFactor;
     }
 
-    /**
-     * Returns the risk factor of this state.
-     *
-     * @return machinery risk factor
-     */
+    /** Returns the exact, case-sensitive user-facing label. */
+    public String getLabel() {
+        return label;
+    }
+
+    /** Returns the multiplier assigned to this machinery state. */
     public double getRiskFactor() {
         return riskFactor;
+    }
+
+    /**
+     * Converts the supplied text into a state without changing its case.
+     * Unsupported or null text produces the required custom exception.
+     */
+    public static MachineryState fromInput(String input) throws RobotSafetyException {
+        for (MachineryState state : values()) {
+            if (state.label.equals(input)) {
+                return state;
+            }
+        }
+        throw new RobotSafetyException("Error: Unsupported machinery state");
     }
 }
