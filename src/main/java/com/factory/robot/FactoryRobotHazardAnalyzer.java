@@ -6,11 +6,11 @@ import java.util.Scanner;
 /**
  * Factory Robot Hazard Analyzer.
  *
- * UC2: Accepts robot safety inputs from the user
- * and displays the entered values.
+ * UC3: Accepts robot safety parameters and calculates
+ * the hazard risk score using the specified formula.
  *
- * Input validation and hazard calculation
- * will be introduced in later use cases.
+ * This use case assumes all inputs are valid.
+ * Input validation will be implemented in UC4.
  */
 public class FactoryRobotHazardAnalyzer {
 
@@ -24,30 +24,56 @@ public class FactoryRobotHazardAnalyzer {
         // Display the application name.
         System.out.println("Factory Robot Hazard Analyzer");
 
-        // Create a Scanner to read user inputs.
+        // Create Scanner to accept user inputs.
         Scanner scanner = new Scanner(System.in);
 
-        // Accept the robot arm precision.
+        // Read the robot arm precision.
         System.out.println("Enter Arm Precision (0.0 - 1.0):");
         double armPrecision = scanner.nextDouble();
 
-        // Accept the number of workers.
+        // Read the worker density.
         System.out.println("Enter Worker Density (1 - 20):");
         int workerDensity = scanner.nextInt();
 
-        // Clear the remaining newline character.
+        // Consume the remaining newline character.
         scanner.nextLine();
 
-        // Accept the machinery state.
+        // Read the machinery state.
         System.out.println("Enter Machinery State (Worn/Faulty/Critical):");
         String machineryState = scanner.nextLine();
 
-        // Display the entered input values.
-        System.out.println("Arm Precision: " + armPrecision);
-        System.out.println("Worker Density: " + workerDensity);
-        System.out.println("Machinery State: " + machineryState);
+        // Initialize the machinery risk factor.
+        double machineRiskFactor = 0.0;
 
-        // Close the Scanner after reading inputs.
+        // Determine the risk factor based on machinery state.
+        // UC3 assumes the entered machinery state is valid.
+        if (machineryState.equals("Worn")) {
+
+            machineRiskFactor = 1.3;
+
+        } else if (machineryState.equals("Faulty")) {
+
+            machineRiskFactor = 2.0;
+
+        } else if (machineryState.equals("Critical")) {
+
+            machineRiskFactor = 3.0;
+        }
+
+        // Calculate the risk caused by reduced arm precision.
+        double precisionRisk = (1.0 - armPrecision) * 15.0;
+
+        // Calculate the risk based on worker density
+        // and the machinery risk factor.
+        double workerRisk = workerDensity * machineRiskFactor;
+
+        // Calculate the total hazard risk score.
+        double hazardRisk = precisionRisk + workerRisk;
+
+        // Display the calculated hazard risk score.
+        System.out.println("Robot Hazard Risk Score: " + hazardRisk);
+
+        // Close Scanner after reading inputs.
         scanner.close();
     }
 }
