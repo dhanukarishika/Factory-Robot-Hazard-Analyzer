@@ -3,64 +3,67 @@ package com.factory.robot;
 
 import java.util.Scanner;
 import com.factory.robot.auditor.RobotHazardAuditor;
+import com.factory.robot.exception.RobotSafetyException;
 
 /**
- * Main application for the Factory Robot Hazard Analyzer.
+ * Main application for Factory Robot Hazard Analyzer.
  *
- * UC5: Collects user inputs and delegates validation
- * and calculation to RobotHazardAuditor.
+ * UC6: Collects inputs, delegates hazard calculation,
+ * and handles custom RobotSafetyException errors.
  */
 public class FactoryRobotHazardAnalyzer {
 
     /**
-     * Main entry point of the application.
+     * Entry point for the application.
      *
      * @param args command-line arguments
      */
     public static void main(String[] args) {
 
-        // Display the application title.
+        // Display the application heading.
         System.out.println("Factory Robot Hazard Analyzer");
 
-        // Create the input scanner.
+        // Create Scanner to collect console inputs.
         Scanner scanner = new Scanner(System.in);
 
-        // Create the hazard auditor.
+        // Create the auditor responsible for validation.
         RobotHazardAuditor auditor = new RobotHazardAuditor();
 
-        // Collect the input parameters.
+        // Read the robot arm precision.
         System.out.println("Enter Arm Precision (0.0 - 1.0):");
         double armPrecision = scanner.nextDouble();
 
+        // Read the number of nearby workers.
         System.out.println("Enter Worker Density (1 - 20):");
         int workerDensity = scanner.nextInt();
 
-        // Consume the remaining newline.
+        // Consume the newline after numeric input.
         scanner.nextLine();
 
+        // Read the current machinery condition.
         System.out.println("Enter Machinery State (Worn/Faulty/Critical):");
         String machineryState = scanner.nextLine();
 
         try {
 
-            // Delegate validation and calculation to the auditor.
+            // Calculate risk using the auditor method.
             double hazardRisk = auditor.calculateHazardRisk(
                     armPrecision,
                     workerDensity,
                     machineryState
             );
 
-            // Display the calculated risk.
+            // Display the calculated hazard risk.
             System.out.println(
                     "Robot Hazard Risk Score: " + hazardRisk);
 
-        } catch (IllegalArgumentException exception) {
+        } catch (RobotSafetyException exception) {
 
-            // Display validation errors returned by the auditor.
+            // Print the message stored inside the exception.
             System.out.println(exception.getMessage());
         }
 
-        // Release the scanner.
+        // Close Scanner after processing the inputs.
         scanner.close();
     }
 }
